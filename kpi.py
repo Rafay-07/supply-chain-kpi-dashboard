@@ -63,7 +63,7 @@ def revenue_by(conn, column):
 
 
 def weekly_otif(conn):
-    """OTIF per ISO week, to show the trend."""
+    """OTIF per week (strftime %W: weeks start on Monday), to show the trend."""
     return conn.execute("""
         SELECT strftime('%Y-W%W', order_date) AS week,
                ROUND(AVG(CASE WHEN delivered_date <= requested_date AND cases_delivered = cases_ordered

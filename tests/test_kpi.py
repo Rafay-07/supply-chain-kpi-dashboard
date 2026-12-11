@@ -58,3 +58,23 @@ def test_days_of_supply_flags_low_stock(conn):
     flags = kpi.exceptions(conn)
     assert any("Montreal DC" in f for f in flags)
     assert not any("Mississauga DC" in f for f in flags)
+
+
+def test_days_of_supply_values(conn):
+    # Montreal DC serves Quebec: 200 cases ordered / 28 days = 7.1 per day, 20 on hand = 2.8 days.
+    rows = {r[0]: r for r in kpi.days_of_supply(conn)}
+    assert rows["Montreal DC"][3] == pytest.approx(7.1)
+    assert rows["Montreal DC"][4] == pytest.approx(2.8)
+    # Mississauga DC serves Ontario: 200 / 28 = 7.1 per day, 500 on hand = 70.0 days.
+    assert rows["Mississauga DC"][4] == pytest.approx(70.0)
+
+
+def test_exceptions_flag_low_oee_and_name_weakest_factor(conn):
+    # Line L1: 0.8 x 0.75 x 0.9 = 54% OEE, below the 65% threshold; performance is the lowest factor.
+    flags = kpi.exceptions(conn)
+    assert any("L1: OEE is 54%" in f and "performance" in f for f in flags)
+
+
+def test_weekly_otif(conn):
+    # All four orders were placed in the same week, and two of the four were on time and in full.
+    assert kpi.weekly_otif(conn) == [("2026-W26", 0.5)]
