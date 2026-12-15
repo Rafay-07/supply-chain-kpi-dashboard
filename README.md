@@ -29,7 +29,7 @@ The dashboard lists anything under 7 days of supply or under 65% OEE, and names 
 pip install -r requirements.txt
 python generate_data.py     # writes data/*.csv
 python dashboard.py         # writes output/kpi_report.xlsx and output/dashboard.html
-python -m pytest tests      # 10 tests
+python -m pytest tests      # 11 tests
 ```
 
 ## Tests

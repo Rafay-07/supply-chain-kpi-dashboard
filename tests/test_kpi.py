@@ -40,6 +40,12 @@ def test_revenue_by_region(conn):
     assert kpi.revenue_by(conn, "region") == [("Ontario", 2000.0), ("Quebec", 1800.0)]
 
 
+def test_revenue_by_channel_and_sku(conn):
+    # Retail: orders 1, 2, 4 = 100 + 100 + 100 cases x 10 = 3000. On-Premise: order 3 = 80 x 10 = 800.
+    assert kpi.revenue_by(conn, "channel") == [("Retail", 3000.0), ("On-Premise", 800.0)]
+    assert kpi.revenue_by(conn, "sku") == [("A", 3800.0)]
+
+
 def test_revenue_rejects_bad_column(conn):
     with pytest.raises(ValueError):
         kpi.revenue_by(conn, "price; DROP TABLE orders")

@@ -53,7 +53,7 @@ def avg_cycle_days(conn):
 
 
 def revenue_by(conn, column):
-    """Delivered revenue grouped by region or channel, largest first."""
+    """Delivered revenue grouped by region, channel or sku, largest first."""
     # The column name goes into the SQL text, so only these three known names are allowed.
     if column not in ("region", "channel", "sku"):
         raise ValueError("column must be region, channel or sku")
