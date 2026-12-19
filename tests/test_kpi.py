@@ -84,3 +84,21 @@ def test_exceptions_flag_low_oee_and_name_weakest_factor(conn):
 def test_weekly_otif(conn):
     # All four orders were placed in the same week, and two of the four were on time and in full.
     assert kpi.weekly_otif(conn) == [("2026-W26", 0.5)]
+
+
+def test_days_of_supply_ignores_orders_outside_window(tmp_path):
+    # Latest order is 2026-07-29. An order on 2026-07-02 is 27 days earlier (inside a 28-day window);
+    # an order on 2026-07-01 is 28 days earlier (outside it), so only 100 + 100 cases count as demand.
+    (tmp_path / "orders.csv").write_text(
+        "order_id,order_date,region,channel,sku,cases_ordered,requested_date,delivered_date,cases_delivered,price_per_case\n"
+        "1,2026-07-01,Ontario,Retail,A,500,2026-07-03,2026-07-03,500,10\n"
+        "2,2026-07-02,Ontario,Retail,A,100,2026-07-04,2026-07-04,100,10\n"
+        "3,2026-07-29,Ontario,Retail,A,100,2026-07-31,2026-07-31,100,10\n")
+    (tmp_path / "inventory.csv").write_text(
+        "snapshot_date,dc,sku,cases_on_hand\n2026-07-29,Mississauga DC,A,70\n")
+    (tmp_path / "line_runs.csv").write_text(
+        "run_date,line,planned_minutes,run_minutes,cases_produced,cases_rejected,ideal_cases_per_hour\n"
+        "2026-07-01,L1,100,80,100,10,100\n")
+    rows = kpi.days_of_supply(kpi.load(str(tmp_path)))
+    assert rows[0][3] == pytest.approx(7.1)              # 200 cases / 28 days
+    assert rows[0][4] == pytest.approx(9.8)              # 70 on hand / 7.14 per day
