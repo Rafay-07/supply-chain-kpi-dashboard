@@ -29,7 +29,7 @@ The dashboard lists anything under 7 days of supply or under 65% OEE, and names 
 pip install -r requirements.txt
 python generate_data.py     # writes data/*.csv
 python dashboard.py         # writes output/kpi_report.xlsx and output/dashboard.html
-python -m pytest tests      # 15 tests
+python -m pytest tests      # 19 tests
 ```
 
 ## Tests
@@ -37,6 +37,8 @@ python -m pytest tests      # 15 tests
 `tests/test_kpi.py` builds a four-order dataset where every KPI can be checked by hand (for example, OTIF is 50% because only two of the four orders arrived on time and in full). It also checks days of supply values, the low-stock and low-OEE flags, the weekly OTIF trend, that days of supply only counts orders inside the 28-day window, and that the revenue function rejects a column name that is not on its allow list.
 
 `tests/test_dashboard.py` checks the report builders: the workbook has the four sheets and keeps its live formulas, and the HTML dashboard lists flagged items, escapes text from the data, and shows "No exceptions" when nothing is flagged.
+
+`tests/test_generate_data.py` generates the dataset into a temporary folder and checks that it loads, that row counts match the plan, that every DC name is known to `kpi.py`, and that every KPI returns a value.
 
 ## Files
 
@@ -47,3 +49,4 @@ python -m pytest tests      # 15 tests
 | `dashboard.py` | Builds the Excel workbook and the HTML dashboard |
 | `tests/test_kpi.py` | Unit tests with hand-calculated answers |
 | `tests/test_dashboard.py` | Tests for the Excel and HTML report builders |
+| `tests/test_generate_data.py` | Tests that the generated data loads and feeds every KPI |
