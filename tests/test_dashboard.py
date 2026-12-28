@@ -55,3 +55,19 @@ def test_html_says_no_exceptions_when_nothing_is_flagged(tmp_path):
     out = tmp_path / "dashboard.html"
     dashboard.build_html(conn, str(out))
     assert "<li>No exceptions</li>" in out.read_text()
+
+
+def test_bar_chart_scales_bars_to_the_maximum_and_escapes_labels():
+    # With max_value=1, a value of 0.5 fills half of the 300 pixel bar and 1.0 fills all of it.
+    chart = dashboard.bar_chart("Test chart", [("<b>A</b>", 0.5), ("B", 1.0)], lambda v: f"{v:.0%}", 1)
+    assert 'width="150.0"' in chart
+    assert 'width="300.0"' in chart
+    # Labels from the data are escaped, and the same numbers appear in the text table fallback.
+    assert "&lt;b&gt;A&lt;/b&gt;" in chart
+    assert "<td>50%</td>" in chart and "<td>100%</td>" in chart
+
+
+def test_bar_chart_defaults_to_the_largest_value_as_full_width():
+    chart = dashboard.bar_chart("Revenue", [("East", 200), ("West", 100)], str)
+    assert 'width="300.0"' in chart
+    assert 'width="150.0"' in chart
