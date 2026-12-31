@@ -102,3 +102,18 @@ def test_days_of_supply_ignores_orders_outside_window(tmp_path):
     rows = kpi.days_of_supply(kpi.load(str(tmp_path)))
     assert rows[0][3] == pytest.approx(7.1)              # 200 cases / 28 days
     assert rows[0][4] == pytest.approx(9.8)              # 70 on hand / 7.14 per day
+
+
+def test_weekly_otif_splits_weeks_on_monday_and_sorts_them(tmp_path):
+    # 2026-07-05 is a Sunday (last day of week 26); 2026-07-06 is a Monday (first day of week 27).
+    # Orders are listed newest first to check that the result is sorted by week.
+    (tmp_path / "orders.csv").write_text(
+        "order_id,order_date,region,channel,sku,cases_ordered,requested_date,delivered_date,cases_delivered,price_per_case\n"
+        "1,2026-07-06,Ontario,Retail,A,100,2026-07-08,2026-07-08,100,10\n"   # week 27, on time
+        "2,2026-07-06,Ontario,Retail,A,100,2026-07-08,2026-07-09,100,10\n"   # week 27, late
+        "3,2026-07-05,Ontario,Retail,A,100,2026-07-07,2026-07-07,100,10\n")  # week 26, on time
+    (tmp_path / "inventory.csv").write_text("snapshot_date,dc,sku,cases_on_hand\n2026-07-06,Mississauga DC,A,100\n")
+    (tmp_path / "line_runs.csv").write_text(
+        "run_date,line,planned_minutes,run_minutes,cases_produced,cases_rejected,ideal_cases_per_hour\n"
+        "2026-07-01,L1,100,80,100,10,100\n")
+    assert kpi.weekly_otif(kpi.load(str(tmp_path))) == [("2026-W26", 1.0), ("2026-W27", 0.5)]
